@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welding Quality System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 20px 40px;
+            border-bottom: 2px solid #00d4ff;
+            text-align: center;
+        }
+
+        header h1 { font-size: 2rem; color: #00d4ff; letter-spacing: 2px; }
+        header p  { color: #888; margin-top: 5px; font-size: 0.9rem; }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            padding: 10px;
+            background: #111;
+            font-size: 0.85rem;
+            color: #888;
+            border-bottom: 1px solid #222;
+            flex-wrap: wrap;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .status-on  { background: #00c853; }
+        .status-off { background: #f44336; }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            background: #111;
+            border-bottom: 1px solid #222;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: 2px solid #00d4ff;
+            background: transparent;
+            color: #00d4ff;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: #00d4ff;
+            color: #000;
+        }
+
+        .tab-content { display: none; padding: 40px; max-width: 900px; margin: 0 auto; }
+        .tab-content.active { display: block; }
+
+        .card {
+            background: #1a1a2e;
+            border: 1px solid #222;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .card p.subtitle {
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label { display: block; margin-bottom: 8px; color: #aaa; font-size: 0.9rem; }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            background: #0d0d1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+
+        input[type="range"] { width: 100%; cursor: pointer; }
+
+        .slider-val { color: #00d4ff; font-weight: bold; margin-left: 10px; }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-right: 10px;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary   { background: #00d4ff; color: #000; }
+        .btn-secondary { background: #ff6b35; color: #fff; }
+        .btn:hover { opacity: 0.85; transform: scale(1.02); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .result-box {
+            background: #0d0d1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .quality-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #00d4ff;
+            text-align: center;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .risk-LOW    { background: #00c853; color: #000; }
+        .risk-MEDIUM { background: #ff9800; color: #000; }
+        .risk-HIGH   { background: #f44336; color: #fff; }
+
+        .optimize-result {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .opt-item {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .opt-item span { display: block; font-size: 1.5rem; font-weight: bold; color: #00d4ff; }
+        .opt-item p    { color: #888; font-size: 0.85rem; margin-top: 5px; }
+
+        .upload-area {
+            border: 2px dashed #333;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover { border-color: #00d4ff; background: #0d0d1a; }
+
+        .upload-area .icon { font-size: 2rem; }
+        .upload-area p { color: #666; margin-top: 10px; }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .defect-result {
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .defect-good { background: #00c85322; color: #00c853; border: 1px solid #00c853; }
+        .defect-bad  { background: #f4433622; color: #f44336; border: 1px solid #f44336; }
+
+        .class-label {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #00d4ff;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .confidence-bar {
+            background: #222;
+            border-radius: 10px;
+            height: 12px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #0088ff);
+            border-radius: 10px;
+            transition: width 0.6s ease;
+            width: 0%;
+        }
+
+        .loading {
+            color: #00d4ff;
+            text-align: center;
+            padding: 15px;
+            display: none;
+            font-size: 1rem;
+        }
+
+        .error-msg {
+            color: #f44336;
+            text-align: center;
+            padding: 10px;
+            display: none;
+            background: #f4433611;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .info-item span { display: block; font-size: 1.3rem; font-weight: bold; color: #00d4ff; }
+        .info-item p    { color: #888; font-size: 0.8rem; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚙️ Welding Quality Prediction System</h1>
+    <p>AI-Powered Analysis — SVR Quality Prediction + CNN Defect Detection & Classification</p>
+</header>
+
+<div class="status-bar" id="status-bar">
+    <span>⏳ Checking models...</span>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="showTab('module1', this)">
+        🔧 Module 1 — Quality Prediction
+    </button>
+    <button class="tab-btn" onclick="showTab('module2', this)">
+        🔍 Module 2 — Binary Detection
+    </button>
+    <button class="tab-btn" onclick="showTab('module3', this)">
+        🧠 Module 3 — Defect Classification
+    </button>
+</div>
+
+<!-- ============ MODULE 1 ============ -->
+<div class="tab-content active" id="module1">
+    <div class="card">
+        <h2>🔧 Weld Quality Predictor</h2>
+        <p class="subtitle">Predict weld quality score from process parameters using SVR Model (R² = 0.838)</p>
+
+        <div class="form-group">
+            <label>Material Type</label>
+            <select id="material">
+                <option>Steel</option>
+                <option>Aluminum</option>
+                <option>Stainless Steel</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Thickness (mm): <span class="slider-val" id="thickness-val">5</span> mm</label>
+            <input type="range" id="thickness" min="2" max="20" value="5"
+                   oninput="document.getElementById('thickness-val').innerText=this.value">
+        </div>
+
+        <div class="form-group">
+            <label>Current: <span class="slider-val" id="current-val">100</span> A</label>
+            <input type="range" id="current" min="60" max="200" value="100"
+                   oninput="document.getElementById('current-val').innerText=this.value">
+        </div>
+
+        <div class="form-group">
+            <label>Voltage: <span class="slider-val" id="voltage-val">20</span> V</label>
+            <input type="range" id="voltage" min="15" max="35" value="20"
+                   oninput="document.getElementById('voltage-val').innerText=this.value">
+        </div>
+
+        <button class="btn btn-primary"   onclick="predictQuality()">Predict Quality</button>
+        <button class="btn btn-secondary" onclick="optimizeParams()">⚡ Optimize Parameters</button>
+
+        <div class="loading"   id="loading1">⏳ Processing...</div>
+        <div class="error-msg" id="error1"></div>
+
+        <div class="result-box" id="result1">
+            <div class="quality-score" id="quality-score">--</div>
+            <div style="text-align:center; margin-top:10px">
+                <span class="risk-badge" id="risk-badge">--</span>
+            </div>
+            <div class="info-grid" style="margin-top:15px">
+                <div class="info-item">
+                    <span id="r1-material">--</span>
+                    <p>Material</p>
+                </div>
+                <div class="info-item">
+                    <span id="r1-thickness">--</span>
+                    <p>Thickness (mm)</p>
+                </div>
+                <div class="info-item">
+                    <span id="r1-current">--</span>
+                    <p>Current (A)</p>
+                </div>
+                <div class="info-item">
+                    <span id="r1-voltage">--</span>
+                    <p>Voltage (V)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-box" id="opt-result">
+            <h3 style="color:#ff6b35; margin-bottom:15px">⚡ Optimized Parameters Found</h3>
+            <div class="optimize-result">
+                <div class="opt-item"><span id="opt-current">--</span><p>Optimal Current (A)</p></div>
+                <div class="opt-item"><span id="opt-voltage">--</span><p>Optimal Voltage (V)</p></div>
+                <div class="opt-item"><span id="opt-quality">--</span><p>Best Quality Score</p></div>
+                <div class="opt-item"><span id="opt-improve">--</span><p>Improvement</p></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ MODULE 2 ============ -->
+<div class="tab-content" id="module2">
+    <div class="card">
+        <h2>🔍 Binary Defect Detection</h2>
+        <p class="subtitle">CNN Model trained on TIG Aluminium 5083 — Accuracy: 78.54%</p>
+
+        <div class="upload-area" onclick="document.getElementById('img-input1').click()">
+            <div class="icon">📁</div>
+            <p>Click to upload weld image</p>
+            <p style="font-size:0.8rem; margin-top:5px">JPG, PNG supported</p>
+            <img class="preview-img" id="preview-img1" src="" alt="Preview">
+        </div>
+        <input type="file" id="img-input1" accept="image/*" style="display:none"
+               onchange="previewImage(this, 'preview-img1')">
+
+        <button class="btn btn-primary" onclick="detectDefect()">🔍 Detect Defect</button>
+
+        <div class="loading"   id="loading2">⏳ Analyzing image...</div>
+        <div class="error-msg" id="error2"></div>
+
+        <div class="result-box" id="result2">
+            <div class="defect-result" id="binary-msg">--</div>
+            <p style="text-align:center; color:#888; margin-top:15px">
+                Confidence: <strong id="binary-conf" style="color:#00d4ff">--</strong>%
+            </p>
+            <div class="confidence-bar">
+                <div class="confidence-fill" id="conf-bar1"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ MODULE 3 ============ -->
+<div class="tab-content" id="module3">
+    <div class="card">
+        <h2>🧠 Multi-class Defect Classification</h2>
+        <p class="subtitle">CNN Model — 6 Defect Classes — Accuracy: 71% | Dataset: TIG Aluminium 5083</p>
+
+        <div class="upload-area" onclick="document.getElementById('img-input2').click()">
+            <div class="icon">📁</div>
+            <p>Click to upload weld image</p>
+            <p style="font-size:0.8rem; margin-top:5px">JPG, PNG supported</p>
+            <img class="preview-img" id="preview-img2" src="" alt="Preview">
+        </div>
+        <input type="file" id="img-input2" accept="image/*" style="display:none"
+               onchange="previewImage(this, 'preview-img2')">
+
+        <button class="btn btn-primary" onclick="classifyDefect()">🧠 Classify Defect</button>
+
+        <div class="loading"   id="loading3">⏳ Classifying...</div>
+        <div class="error-msg" id="error3"></div>
+
+        <div class="result-box" id="result3">
+            <div class="defect-result" id="multi-msg">--</div>
+            <div class="class-label"   id="multi-label">--</div>
+            <p style="text-align:center; color:#888; margin-top:10px">
+                Confidence: <strong id="multi-conf" style="color:#00d4ff">--</strong>%
+            </p>
+            <div class="confidence-bar">
+                <div class="confidence-fill" id="conf-bar2"></div>
+            </div>
+            <div class="info-grid" style="margin-top:15px">
+                <div class="info-item">
+                    <span>6</span>
+                    <p>Defect Classes</p>
+                </div>
+                <div class="info-item">
+                    <span>71%</span>
+                    <p>Model Accuracy</p>
+                </div>
+                <div class="info-item">
+                    <span>26,666</span>
+                    <p>Training Images</p>
+                </div>
+                <div class="info-item">
+                    <span>MobileNetV2</span>
+                    <p>Architecture</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// -----------------------------------------------
+// Tab switching
+// -----------------------------------------------
+function showTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+}
+
+// -----------------------------------------------
+// Image preview
+// -----------------------------------------------
+function previewImage(input, imgId) {
+    const img = document.getElementById(imgId);
+    if (input.files && input.files[0]) {
+        img.src = URL.createObjectURL(input.files[0]);
+        img.style.display = 'block';
+    }
+}
+
+// -----------------------------------------------
+// Show/hide helpers
+// -----------------------------------------------
+function showLoading(id)  { document.getElementById(id).style.display = 'block'; }
+function hideLoading(id)  { document.getElementById(id).style.display = 'none'; }
+function showResult(id)   { document.getElementById(id).style.display = 'block'; }
+function hideResult(id)   { document.getElementById(id).style.display = 'none'; }
+function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.style.display = 'block';
+    el.innerText = '❌ ' + msg;
+}
+function hideError(id) { document.getElementById(id).style.display = 'none'; }
+
+// -----------------------------------------------
+// Module 1 — Quality Prediction
+// -----------------------------------------------
+async function predictQuality() {
+    const material  = document.getElementById('material').value;
+    const thickness = document.getElementById('thickness').value;
+    const current   = document.getElementById('current').value;
+    const voltage   = document.getElementById('voltage').value;
+
+    showLoading('loading1');
+    hideResult('result1');
+    hideResult('opt-result');
+    hideError('error1');
+
+    try {
+        const res  = await fetch('/predict_quality', {
+            method  : 'POST',
+            headers : {'Content-Type': 'application/json'},
+            body    : JSON.stringify({ material, thickness, current, voltage })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+
+        hideLoading('loading1');
+        showResult('result1');
+
+        document.getElementById('quality-score').innerText = json.quality + ' / 100';
+        document.getElementById('r1-material').innerText   = material;
+        document.getElementById('r1-thickness').innerText  = thickness;
+        document.getElementById('r1-current').innerText    = current + ' A';
+        document.getElementById('r1-voltage').innerText    = voltage + ' V';
+
+        const badge = document.getElementById('risk-badge');
+        badge.innerText = json.risk + ' RISK';
+        badge.className = 'risk-badge risk-' + json.risk;
+
+    } catch(e) {
+        hideLoading('loading1');
+        showError('error1', e.message);
+    }
+}
+
+async function optimizeParams() {
+    const material  = document.getElementById('material').value;
+    const thickness = document.getElementById('thickness').value;
+    const current   = document.getElementById('current').value;
+    const voltage   = document.getElementById('voltage').value;
+
+    showLoading('loading1');
+    hideResult('result1');
+    hideResult('opt-result');
+    hideError('error1');
+
+    try {
+        const res  = await fetch('/optimize', {
+            method  : 'POST',
+            headers : {'Content-Type': 'application/json'},
+            body    : JSON.stringify({ material, thickness, current, voltage })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+
+        hideLoading('loading1');
+        showResult('opt-result');
+
+        document.getElementById('opt-current').innerText = json.best_current + ' A';
+        document.getElementById('opt-voltage').innerText = json.best_voltage + ' V';
+        document.getElementById('opt-quality').innerText = json.best_quality + ' / 100';
+        document.getElementById('opt-improve').innerText = '+' + json.improvement;
+
+    } catch(e) {
+        hideLoading('loading1');
+        showError('error1', e.message);
+    }
+}
+
+// -----------------------------------------------
+// Module 2 — Binary Detection
+// -----------------------------------------------
+async function detectDefect() {
+    const file = document.getElementById('img-input1').files[0];
+    if (!file) { alert('Please upload an image first'); return; }
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    showLoading('loading2');
+    hideResult('result2');
+    hideError('error2');
+
+    try {
+        const res  = await fetch('/detect_defect', { method: 'POST', body: formData });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+
+        hideLoading('loading2');
+        showResult('result2');
+
+        const msg = document.getElementById('binary-msg');
+        msg.innerText = json.message;
+        msg.className = 'defect-result ' + (json.is_defect ? 'defect-bad' : 'defect-good');
+
+        document.getElementById('binary-conf').innerText    = json.confidence;
+        document.getElementById('conf-bar1').style.width   = json.confidence + '%';
+
+    } catch(e) {
+        hideLoading('loading2');
+        showError('error2', e.message);
+    }
+}
+
+// -----------------------------------------------
+// Module 3 — Multi-class Classification
+// -----------------------------------------------
+async function classifyDefect() {
+    const file = document.getElementById('img-input2').files[0];
+    if (!file) { alert('Please upload an image first'); return; }
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    showLoading('loading3');
+    hideResult('result3');
+    hideError('error3');
+
+    try {
+        const res  = await fetch('/classify_defect', { method: 'POST', body: formData });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+
+        hideLoading('loading3');
+        showResult('result3');
+
+        const msg = document.getElementById('multi-msg');
+        msg.innerText = json.message;
+        msg.className = 'defect-result ' + (json.is_defect ? 'defect-bad' : 'defect-good');
+
+        document.getElementById('multi-label').innerText  = json.label;
+        document.getElementById('multi-conf').innerText   = json.confidence;
+        document.getElementById('conf-bar2').style.width  = json.confidence + '%';
+
+    } catch(e) {
+        hideLoading('loading3');
+        showError('error3', e.message);
+    }
+}
+
+// -----------------------------------------------
+// Status check
+// -----------------------------------------------
+async function checkStatus() {
+    try {
+        const res  = await fetch('/status');
+        const json = await res.json();
+        document.getElementById('status-bar').innerHTML = `
+            <span>
+                <span class="status-dot ${json.svr_loaded ? 'status-on' : 'status-off'}"></span>
+                SVR Model
+            </span>
+            <span>
+                <span class="status-dot ${json.cnn_binary_loaded ? 'status-on' : 'status-off'}"></span>
+                CNN Binary (78.54%)
+            </span>
+            <span>
+                <span class="status-dot ${json.cnn_multi_loaded ? 'status-on' : 'status-off'}"></span>
+                CNN Multi-class (71%)
+            </span>
+        `;
+    } catch(e) {
+        document.getElementById('status-bar').innerHTML =
+            '<span>⚠️ Server not connected — run python app.py</span>';
+    }
+}
+
+checkStatus();
+</script>
+
+</body>
+</html>
